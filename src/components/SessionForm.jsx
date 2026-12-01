@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { DAYS, subjects, tutors } from '../data/sessions'
+import { DAYS, subjects } from '../data/sessions'
 
 const BLANK = {
   courses: '',
@@ -12,7 +12,7 @@ const BLANK = {
   tutorId: '',
 }
 
-export default function SessionForm({ session, locations, onSave, onCancel }) {
+export default function SessionForm({ session, tutors, locations, saving, serverError, onSave, onCancel }) {
   const [form, setForm] = useState(
     session
       ? {
@@ -55,6 +55,8 @@ export default function SessionForm({ session, locations, onSave, onCancel }) {
       notes: session?.notes ?? '',
     })
   }
+
+  const shownError = error || serverError
 
   return (
     <form className="session-form" onSubmit={handleSubmit}>
@@ -124,11 +126,15 @@ export default function SessionForm({ session, locations, onSave, onCancel }) {
         </label>
       </div>
 
-      {error && <p className="error">{error}</p>}
+      {shownError && <p className="error" role="alert">{shownError}</p>}
 
       <div className="form-actions">
-        <button type="submit" className="btn">Save</button>
-        <button type="button" className="btn btn-secondary" onClick={onCancel}>Cancel</button>
+        <button type="submit" className="btn" disabled={saving}>
+          {saving ? 'Saving...' : 'Save'}
+        </button>
+        <button type="button" className="btn btn-secondary" onClick={onCancel} disabled={saving}>
+          Cancel
+        </button>
       </div>
     </form>
   )

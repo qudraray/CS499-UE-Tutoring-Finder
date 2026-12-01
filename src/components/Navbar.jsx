@@ -1,20 +1,18 @@
-export default function Navbar({ view, onNavigate }) {
+import { NavLink } from 'react-router'
+
+const navClass = ({ isActive }) => (isActive ? 'nav-btn active' : 'nav-btn')
+
+export default function Navbar() {
   return (
     <header className="navbar">
       <h1 className="brand">UE Tutoring Finder</h1>
       <nav>
-        <button
-          className={view === 'manage' ? 'nav-btn' : 'nav-btn active'}
-          onClick={() => onNavigate('find')}
-        >
+        <NavLink to="/" end className={navClass}>
           Find Tutoring
-        </button>
-        <button
-          className={view === 'manage' ? 'nav-btn active' : 'nav-btn'}
-          onClick={() => onNavigate('manage')}
-        >
+        </NavLink>
+        <NavLink to="/manage" className={navClass}>
           Manage
-        </button>
+        </NavLink>
       </nav>
     </header>
   )

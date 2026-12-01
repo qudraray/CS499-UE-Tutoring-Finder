@@ -5,7 +5,7 @@ import SessionCard from './SessionCard'
 
 const EMPTY = { query: '', day: '', subject: '', location: '', hideTbd: false }
 
-export default function FindTutoring({ sessions, onView }) {
+export default function FindTutoring({ sessions }) {
   const [filters, setFilters] = useState(EMPTY)
 
   const realToday = new Date().toLocaleDateString('en-US', { weekday: 'long' })
@@ -43,7 +43,7 @@ export default function FindTutoring({ sessions, onView }) {
           {todays.length === 0 ? (
             <p className="muted">No sessions scheduled for this day.</p>
           ) : (
-            todays.map((s) => <SessionCard key={s.id} session={s} onView={onView} />)
+            todays.map((s) => <SessionCard key={s.id} session={s} />)
           )}
         </section>
 
@@ -59,7 +59,7 @@ export default function FindTutoring({ sessions, onView }) {
           {results.length === 0 ? (
             <p className="muted">No sessions match. Try clearing a filter.</p>
           ) : (
-            results.map((s) => <SessionCard key={s.id} session={s} onView={onView} />)
+            results.map((s) => <SessionCard key={s.id} session={s} />)
           )}
         </section>
       </div>

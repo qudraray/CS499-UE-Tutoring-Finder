@@ -1,6 +1,7 @@
+import { Link } from 'react-router'
 import { formatWhen } from '../utils'
 
-export default function SessionCard({ session, onView }) {
+export default function SessionCard({ session }) {
   const typeLabel =
     session.type === 'request' ? 'Request needed (72 hrs)'
     : session.type === 'tbd' ? 'TBD'
@@ -16,9 +17,9 @@ export default function SessionCard({ session, onView }) {
         </p>
         <span className={`badge badge-${session.type}`}>{typeLabel}</span>
       </div>
-      <button className="btn" onClick={() => onView(session.id)}>
+      <Link className="btn" to={`/sessions/${session.id}`}>
         View details
-      </button>
+      </Link>
     </article>
   )
 }

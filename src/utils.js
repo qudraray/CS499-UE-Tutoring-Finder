@@ -1,5 +1,3 @@
-import { tutors } from './data/sessions'
-
 export function formatTime(t) {
   const [h, m] = t.split(':').map(Number)
   const suffix = h >= 12 ? 'PM' : 'AM'
@@ -14,7 +12,8 @@ export function formatWhen(s) {
 }
 
 // Wireframe says: first name + last initial
-export function tutorLabel(s) {
+// tutors = the list loaded from GET /api/tutors
+export function tutorLabel(s, tutors = []) {
   if (s.type === 'request') return 'Assigned when requested'
   if (s.type === 'tbd') return 'TBD'
   const t = tutors.find((x) => x.id === s.tutorId)

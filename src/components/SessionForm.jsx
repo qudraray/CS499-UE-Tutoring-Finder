@@ -110,6 +110,7 @@ export default function SessionForm({ session, tutors, locations, saving, server
             disabled={!timed}
             onChange={(e) => set('location', e.target.value)}
             placeholder="KC 101"
+            maxLength={50}
           />
           <datalist id="location-options">
             {locations.map((l) => <option key={l} value={l} />)}

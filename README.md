@@ -6,6 +6,17 @@ A React website for finding free peer tutoring at the University of Evansville. 
 
 > **Note about the live site:** GitHub Pages only hosts the React frontend. The Express API and PostgreSQL database run locally, so the live site shows real data only when the API is running on the same computer (`http://localhost:3001`). Without it, the site shows a "Can't reach the server" message with a Retry button. Follow the setup steps below to run everything.
 
+## Screenshots
+
+**Find Tutoring:** today's sessions, search, and filters
+![Find Tutoring page](docs/screenshots/find-tutoring.png)
+
+**Session details**
+![Session details page](docs/screenshots/session-details.png)
+
+**Manage sessions:** add, edit, and delete
+![Manage sessions page](docs/screenshots/manage-sessions.png)
+
 ## Tech Stack
 
 - **Frontend:** React 19, React Router (HashRouter), Vite
@@ -267,10 +278,6 @@ These check what the automated API tests can't: what the user actually sees and 
 - There are no user accounts: anyone who can open the Manage page can add, edit, or delete sessions. A staff login (with bcrypt-hashed passwords) would be the next step.
 - Session notes can be stored by the API but can't be edited in the form yet.
 - Tutors can only be added through the seed data, not through the app.
-
-## AI Use Statement
-*(Update this section in your own words before submitting.)*
-- **Claude (Claude Code)** was used near the end of the project to review the app against the Web Security & Testing lecture: it helped add stricter server-side validation, restrict CORS, hide internal error details, set up Vitest/Supertest tests with a separate test database, run `npm audit`, and update this README.
 
 ## Data Source
 

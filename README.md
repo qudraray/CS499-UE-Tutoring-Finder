@@ -266,19 +266,23 @@ To make sure the tests can actually fail, I broke the code on purpose. I removed
 ### Manual test plan
 These tests check things the automated tests can't, like what the user sees in the browser. Start both the API and the React app before doing them.
 
-| # | Workflow | Steps | Expected result | Result |
+| # | Workflow | Steps | Expected result | Result (Dec 10, 2026) |
 |---|---|---|---|---|
-| 1 | Load sessions | Open the app | "Loading tutoring sessions..." shows for a moment, then today's sessions show up | |
-| 2 | Server down | Stop the API and reload the app | A red "Can't reach the server" message with a Retry button. Retry works after the API is started again | |
-| 3 | Search and filter | On Find Tutoring, type `CHEM`, then pick a Day and Location | Only matching sessions show. If nothing matches, a message says so | |
-| 4 | View details | Click a session card | The details page shows the courses, time, room, and the tutor's name and email | |
-| 5 | Unknown page | Go to `#/sessions/9999` and `#/nope` | A "Not found" page with a link back | |
-| 6 | Add session | Manage → + Add session, fill in a drop-in session, Save | A green message, the new row is in the table, and it is still there after a refresh | |
-| 7 | Form checks | Try to add a session with no courses, or with the end time before the start time | A red error in the form, nothing is saved, and the form stays open | |
-| 8 | Edit session | Manage → Edit a row, change the room, Save | A green message, and the new room is still there after a refresh | |
-| 9 | Delete session | Manage → Del, then confirm | The button shows "Deleting...", then a green message, and the row is gone after a refresh | |
-| 10 | XSS | Add a session with the location `<img src=x onerror=alert(1)>`, then look at it on Find Tutoring and its details page | It shows as normal text, and no alert pops up | |
-| 11 | Keyboard | Use only Tab, Shift+Tab, and Enter to move around and send the form | You can reach every link, button, and field, and each one shows an orange outline | |
+| 1 | Load sessions | Open the app | "Loading tutoring sessions..." shows for a moment, then today's sessions show up | Pass |
+| 2 | Server down | Stop the API and reload the app | A red "Can't reach the server" message with a Retry button. Retry works after the API is started again | Pass |
+| 3 | Search and filter | On Find Tutoring, type `CHEM`, then pick a Day and Location | Only matching sessions show. If nothing matches, a message says so | Pass |
+| 4 | View details | Click a session card | The details page shows the courses, time, room, and the tutor's name and email | Pass |
+| 5 | Unknown page | Go to `#/sessions/9999` and `#/nope` | A "Not found" page with a link back | Pass |
+| 6 | Add session | Manage → + Add session, fill in a drop-in session, Save | A green message, the new row is in the table, and it is still there after a refresh | Pass |
+| 7 | Form checks | Try to add a session with no courses, or with the end time before the start time | A red error in the form, nothing is saved, and the form stays open | Pass |
+| 8 | Edit session | Manage → Edit a row, change the room, Save | A green message, and the new room is still there after a refresh | Pass |
+| 9 | Delete session | Manage → Del, then confirm | The button shows "Deleting...", then a green message, and the row is gone after a refresh | Pass |
+| 10 | XSS | Add a session with the location `<img src=x onerror=alert(1)>`, then look at it on Find Tutoring and its details page | It shows as normal text, and no alert pops up | Pass |
+| 11 | Keyboard | Use only Tab, Shift+Tab, and Enter to move around and send the form | You can reach every link, button, and field, and each one shows an orange outline | Pass |
+
+Notes from the test run:
+- On my own computer the API answers very fast, so the "Loading..." (test 1) and "Deleting..." (test 9) messages only show for a split second. The data loading and the delete both worked.
+- After testing, the sessions that were added for tests 6 and 10 were deleted again, so the database is back to its normal data.
 
 ## Security
 
@@ -299,6 +303,12 @@ These tests check things the automated tests can't, like what the user sees in t
 - There is no login. Anyone who opens the Manage page can add, edit, or delete sessions. The next step would be a staff login with passwords hashed with bcrypt.
 - The API can save notes for a session, but the form can't edit them yet.
 - Tutors can only be added through the starting data, not in the app.
+- The Add session form is under the table. So, someone using only the keyboard has to press Tab more than 80 times to get past all the Edit and Del buttons before they reach the form. Moving the form above the table would fix this.
+
+## AI Use Statement
+- **What I used:** Claude (Claude Code).
+- **What I used it for:** In Milestone 3, it helped me build the Express API, the PostgreSQL tables and seed script, React Router, and the connection between React and the API. In Milestone 4, it helped me add more server-side checks, limit CORS, hide error details, set up the Vitest and Supertest tests with a separate test database, fix the `npm audit` warnings, run the manual test plan, take the screenshots, and write this README and my reflection in simpler words.
+- **What I learned:** I learned why the server has to check the input even when the form already does, why tests should use a separate database, and why a test is only useful if it can fail. I also learned that I have to read and understand the code AI gives me, because I need to be able to explain every part of my project myself.
 
 ## Data Source
 

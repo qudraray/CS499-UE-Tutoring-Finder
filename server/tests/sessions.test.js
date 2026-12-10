@@ -1,5 +1,5 @@
-// API tests for /api/sessions. Each test follows Arrange -> Act -> Assert and
-// runs against the separate test database (see vitest.config.js).
+// Tests for /api/sessions. Each test has 3 parts: Arrange, Act, Assert.
+// They use the separate test database (see vitest.config.js).
 import { afterAll, beforeEach, describe, expect, it } from 'vitest'
 import request from 'supertest'
 import app from '../src/app.js'

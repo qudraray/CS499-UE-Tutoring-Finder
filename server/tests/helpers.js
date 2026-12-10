@@ -1,8 +1,8 @@
-// Shared test helpers. They talk to the database directly (not through the API),
-// so each test can set up exactly the rows it needs and check what was really saved.
+// Helper functions for the tests. They use the database directly (not the API),
+// so each test can add only the data it needs and check what was really saved.
 import pool from '../src/db.js'
 
-// Empty both tables and restart the id counter, so every test starts from a known state
+// Empty both tables and start the ids from 1 again, so every test starts the same way
 export async function resetDb() {
   await pool.query('TRUNCATE sessions, tutors RESTART IDENTITY CASCADE')
 }
@@ -14,7 +14,7 @@ export async function insertTutor({ id = 'cw416', first = 'Chris', last = 'Webb'
   )
 }
 
-// Inserts one drop-in session and returns its new id
+// Adds one drop-in session and gives back its new id
 export async function insertSession({
   subject = 'Chemistry',
   courses = ['CHEM 118'],
@@ -42,7 +42,7 @@ export async function findSession(id) {
   return result.rows[0]
 }
 
-// A valid body for POST/PUT /api/sessions; pass overrides to change fields
+// A correct session for POST and PUT. Pass in fields to change some of them
 export function validSession(overrides = {}) {
   return {
     subject: 'Chemistry',

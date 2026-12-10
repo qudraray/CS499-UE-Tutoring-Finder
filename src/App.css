@@ -74,7 +74,7 @@
 .alert { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; margin: 12px 0; border-radius: 8px; }
 .alert-error { background: #fde8e7; color: #8c1d18; border: 1px solid #f3b8b4; }
 .alert-success { background: #dff5e3; color: #1d6b31; border: 1px solid #a9dcb4; }
-/* Visible keyboard focus for links, buttons, and form fields */
+/* Orange outline that shows where you are when using the keyboard */
 a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
   outline: 3px solid #f28c00;
   outline-offset: 2px;

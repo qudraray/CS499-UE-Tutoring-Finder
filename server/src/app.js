@@ -1,5 +1,5 @@
-// Builds the Express app (middleware, routes, error handlers) without starting it.
-// index.js starts the server; the tests import this file and use Supertest instead.
+// Sets up the Express app, but does not start it.
+// index.js starts the server. The tests use this file with Supertest instead.
 import express from 'express'
 import cors from 'cors'
 import pool from './db.js'
@@ -8,8 +8,8 @@ import tutorsRouter from './routes/tutors.js'
 
 const app = express()
 
-// CORS: only the React app's own origins may call the API from a browser.
-// Set CORS_ORIGIN in .env (comma-separated) to change the list.
+// CORS: only my React app can call the API from a browser.
+// To change the list, set CORS_ORIGIN in .env (separate each one with a comma).
 const allowedOrigins = (
   process.env.CORS_ORIGIN || 'http://localhost:5173,https://qudraray.github.io'
 )
@@ -18,7 +18,7 @@ const allowedOrigins = (
 
 // Middleware
 app.use(cors({ origin: allowedOrigins }))
-app.use(express.json({ limit: '10kb' })) // reject unexpectedly large request bodies
+app.use(express.json({ limit: '10kb' })) // block requests that are too big
 
 // Routes
 app.get('/api/health', async (req, res) => {
@@ -33,19 +33,18 @@ app.use((req, res) => {
   res.status(404).json({ error: `No route for ${req.method} ${req.path}` })
 })
 
-// PostgreSQL error codes that mean "the client sent bad data" -> 400 instead of 500
+// PostgreSQL error codes that mean the user sent bad data, so we send 400 instead of 500
 const BAD_DATA_ERRORS = {
-  '23503': 'tutorId does not match an existing tutor', // foreign key violation
-  '23514': 'Session data breaks a database rule', // CHECK constraint violation
-  '22001': 'A value is too long', // string longer than the column allows
-  '22007': 'Invalid time format, use HH:MM', // invalid time
-  '22008': 'Invalid time, use HH:MM between 00:00 and 23:59', // time out of range
-  '22003': 'Number is out of range', // e.g. id too large
+  '23503': 'tutorId does not match an existing tutor', // the tutor does not exist
+  '23514': 'Session data breaks a database rule', // a database rule was broken
+  '22001': 'A value is too long', // text is too long for the column
+  '22007': 'Invalid time format, use HH:MM', // time is written wrong
+  '22008': 'Invalid time, use HH:MM between 00:00 and 23:59', // time is not between 00:00 and 23:59
+  '22003': 'Number is out of range', // for example, the id is too big
 }
 
-// Error handler (4 args = Express knows it's for errors).
-// Details are logged on the server only; the client gets a short, safe message,
-// never a stack trace or a raw database error.
+// Error handler (it has 4 arguments, so Express knows it is for errors).
+// The full error is only printed on the server. The user only gets a short, simple message.
 app.use((err, req, res, next) => {
   if (BAD_DATA_ERRORS[err.code]) {
     return res.status(400).json({ error: BAD_DATA_ERRORS[err.code] })

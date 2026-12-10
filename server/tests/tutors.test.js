@@ -1,4 +1,4 @@
-// API tests for /api/tutors, against the separate test database.
+// Tests for /api/tutors. They use the separate test database.
 import { afterAll, beforeEach, describe, expect, it } from 'vitest'
 import request from 'supertest'
 import app from '../src/app.js'

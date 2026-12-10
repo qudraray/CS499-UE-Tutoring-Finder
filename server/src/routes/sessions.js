@@ -25,17 +25,17 @@ function parseId(param) {
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/ // 24-hour "HH:MM"
 
-// Length limits match the column sizes in db/schema.sql
+// The longest each field can be (same as the column sizes in db/schema.sql)
 const MAX = { subject: 50, course: 30, courses: 10, location: 50, tutorId: 20, notes: 500 }
 
-// True if value is a string that isn't empty after trimming and fits in max characters
+// True if the value is text, is not empty, and is not longer than max
 function isText(value, max) {
   return typeof value === 'string' && value.trim() !== '' && value.trim().length <= max
 }
 
-// Checks a session body sent by the client. The React form checks most of this too,
-// but the server can't trust the client (requests can come from curl or Postman).
-// Returns an error message string if something is wrong, or null if it's valid.
+// Checks a session sent by the user. The React form checks most of this too,
+// but the server can't trust the form, because people can also send requests with curl or Postman.
+// Gives back an error message if something is wrong, or null if everything is fine.
 function validateSession(body) {
   if (typeof body !== 'object' || body === null || Array.isArray(body)) {
     return 'Request body must be a JSON object'
@@ -80,8 +80,8 @@ function validateSession(body) {
   return null
 }
 
-// Turns a valid body into the 9 values for INSERT/UPDATE, in column order.
-// Text is trimmed. Only drop-in sessions have a day/time/location/tutor; the others get null.
+// Turns a correct session into the 9 values for INSERT and UPDATE, in column order.
+// Extra spaces are removed. Only drop-in sessions have a day, time, location, and tutor. The others get null.
 function toValues(body) {
   const dropIn = body.type === 'drop-in'
   return [

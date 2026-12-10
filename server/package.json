@@ -1,12 +1,14 @@
 {
   "name": "server",
   "version": "1.0.0",
-  "description": "",
+  "description": "Express + PostgreSQL REST API for UE Tutoring Finder",
   "main": "src/index.js",
-    "scripts": {
+  "scripts": {
     "dev": "node --watch --env-file-if-exists=.env src/index.js",
     "start": "node --env-file-if-exists=.env src/index.js",
-    "db:setup": "node --env-file-if-exists=.env db/seed.js"
+    "db:setup": "node --env-file-if-exists=.env db/seed.js",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "keywords": [],
   "author": "",
@@ -16,5 +18,9 @@
     "cors": "^2.8.6",
     "express": "^5.3.0",
     "pg": "^8.16.0"
+  },
+  "devDependencies": {
+    "supertest": "^7.3.2",
+    "vitest": "^5.1.2"
   }
 }

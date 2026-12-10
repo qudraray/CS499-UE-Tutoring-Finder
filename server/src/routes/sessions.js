@@ -22,43 +22,76 @@ function parseId(param) {
   return Number.isInteger(id) ? id : null
 }
 
-// Checks a session body sent by the client.
-// Returns an error message string if something is wrong, or null if it's valid.
-function validateSession(body = {}) {
-  const { subject, courses, type, day, start, end, location } = body
+const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/ // 24-hour "HH:MM"
 
-  if (!Array.isArray(courses) || courses.length === 0) {
-    return 'courses must be a non-empty array, e.g. ["CHEM 118"]'
+// Length limits match the column sizes in db/schema.sql
+const MAX = { subject: 50, course: 30, courses: 10, location: 50, tutorId: 20, notes: 500 }
+
+// True if value is a string that isn't empty after trimming and fits in max characters
+function isText(value, max) {
+  return typeof value === 'string' && value.trim() !== '' && value.trim().length <= max
+}
+
+// Checks a session body sent by the client. The React form checks most of this too,
+// but the server can't trust the client (requests can come from curl or Postman).
+// Returns an error message string if something is wrong, or null if it's valid.
+function validateSession(body) {
+  if (typeof body !== 'object' || body === null || Array.isArray(body)) {
+    return 'Request body must be a JSON object'
   }
-  if (!subject) {
-    return 'subject is required'
+  const { subject, courses, type, day, start, end, location, tutorId, notes } = body
+
+  if (!Array.isArray(courses) || courses.length === 0 || courses.length > MAX.courses) {
+    return `courses must be an array of 1 to ${MAX.courses} courses, e.g. ["CHEM 118"]`
+  }
+  if (!courses.every((c) => isText(c, MAX.course))) {
+    return `each course must be text of at most ${MAX.course} characters`
+  }
+  if (!isText(subject, MAX.subject)) {
+    return `subject is required (max ${MAX.subject} characters)`
   }
   if (!TYPES.includes(type)) {
     return `type must be one of: ${TYPES.join(', ')}`
+  }
+  if (notes !== undefined && notes !== null && (typeof notes !== 'string' || notes.length > MAX.notes)) {
+    return `notes must be text of at most ${MAX.notes} characters`
   }
   if (type === 'drop-in') {
     if (!day || !start || !end || !location) {
       return 'drop-in sessions need day, start, end, and location'
     }
+    if (!DAYS.includes(day)) {
+      return `day must be one of: ${DAYS.join(', ')}`
+    }
+    if (!TIME.test(start) || !TIME.test(end)) {
+      return 'start and end must be times in HH:MM format, e.g. "14:00"'
+    }
     if (end <= start) {
       return 'end time must be after start time'
+    }
+    if (!isText(location, MAX.location)) {
+      return `location must be text of at most ${MAX.location} characters`
+    }
+    if (tutorId !== undefined && tutorId !== null && tutorId !== '' && !isText(tutorId, MAX.tutorId)) {
+      return 'tutorId must be a tutor id such as "cw416"'
     }
   }
   return null
 }
 
 // Turns a valid body into the 9 values for INSERT/UPDATE, in column order.
-// Only drop-in sessions have a day/time/location/tutor; the others get null.
+// Text is trimmed. Only drop-in sessions have a day/time/location/tutor; the others get null.
 function toValues(body) {
   const dropIn = body.type === 'drop-in'
   return [
-    body.subject,
-    body.courses,
+    body.subject.trim(),
+    body.courses.map((c) => c.trim()),
     body.type,
     dropIn ? body.day : null,
     dropIn ? body.start : null,
     dropIn ? body.end : null,
-    dropIn ? body.location : null,
+    dropIn ? body.location.trim() : null,
     dropIn ? body.tutorId || null : null,
     body.notes || '',
   ]
